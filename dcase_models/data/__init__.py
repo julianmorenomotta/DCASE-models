@@ -24,7 +24,7 @@ Datasets are implemented as specializations of the base class Dataset.
     TUTSoundEvents2017
     FSDKaggle2018
     MAVD
-  
+
 .. _features:
 
 Features
@@ -41,7 +41,7 @@ Features are implemented as specializations of the base class FeatureExtractor.
     Openl3
     RawAudio
     FramesAudio
- 
+
 Augmentation
 ------------
 .. autosummary::
@@ -67,10 +67,10 @@ Scaler
 
 """
 
-from dcase_models.data.dataset_base import *  # pylint: disable=wildcard-import
-from dcase_models.data.datasets import *  # pylint: disable=wildcard-import
-from dcase_models.data.data_generator import *  # pylint: disable=wildcard-import
-from dcase_models.data.data_augmentation import *  # pylint: disable=wildcard-import
-from dcase_models.data.feature_extractor import *  # pylint: disable=wildcard-import
-from dcase_models.data.features import *  # pylint: disable=wildcard-import
-from dcase_models.data.scaler import *  # pylint: disable=wildcard-import
+# from dcase_models.data.dataset_base import *  # pylint: disable=wildcard-import
+# from dcase_models.data.datasets import *  # pylint: disable=wildcard-import
+# from dcase_models.data.data_generator import *  # pylint: disable=wildcard-import
+# from dcase_models.data.data_augmentation import *  # pylint: disable=wildcard-import
+# from dcase_models.data.feature_extractor import *  # pylint: disable=wildcard-import
+# from dcase_models.data.features import *  # pylint: disable=wildcard-import
+# from dcase_models.data.scaler import *  # pylint: disable=wildcard-import

@@ -6,13 +6,19 @@ import sys
 from dcase_models.data.feature_extractor import FeatureExtractor
 
 
-__all__ = ['Spectrogram', 'MelSpectrogram', 'MFCC',
-           'Openl3', 'RawAudio', 'FramesAudio',
-           'VGGishEmbeddings']
+__all__ = [
+    "Spectrogram",
+    "MelSpectrogram",
+    "MFCC",
+    "Openl3",
+    "RawAudio",
+    "FramesAudio",
+    "VGGishEmbeddings",
+]
 
 
 class Spectrogram(FeatureExtractor):
-    """ Spectrogram feature extractor.
+    """Spectrogram feature extractor.
 
     Extracts the log-scaled spectrogram of the audio signals. The spectrogram
     is calculated over the whole audio signal and then is separated in
@@ -61,14 +67,24 @@ class Spectrogram(FeatureExtractor):
     >>> features.extract(dataset)
     """
 
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050,
-                 n_fft=1024, pad_mode='reflect'):
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        n_fft=1024,
+        pad_mode="reflect",
+    ):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.n_fft = n_fft
         self.pad_mode = pad_mode
@@ -80,12 +96,16 @@ class Spectrogram(FeatureExtractor):
         audio = self.pad_audio(audio)
 
         # Spectrogram, shape (N_frames, N_freqs)
-        stft = librosa.core.stft(audio, n_fft=self.n_fft,
-                                 hop_length=self.audio_hop,
-                                 win_length=self.audio_win, center=False)
+        stft = librosa.core.stft(
+            audio,
+            n_fft=self.n_fft,
+            hop_length=self.audio_hop,
+            win_length=self.audio_win,
+            center=False,
+        )
 
         # Power
-        spectrogram = np.abs(stft)**2
+        spectrogram = np.abs(stft) ** 2
 
         # Convert to db
         spectrogram = librosa.power_to_db(spectrogram)
@@ -105,7 +125,7 @@ class Spectrogram(FeatureExtractor):
 
 
 class MelSpectrogram(FeatureExtractor):
-    """ MelSpectrogram feature extractor.
+    """MelSpectrogram feature extractor.
 
     Extracts the log-scaled mel-spectrogram of the audio signals.
     The mel-spectrogram is calculated over the whole audio signal and then is
@@ -162,25 +182,36 @@ class MelSpectrogram(FeatureExtractor):
     >>> features.extract(dataset)
 
     """
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050,
-                 n_fft=1024, mel_bands=64,
-                 pad_mode='reflect', **kwargs):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        n_fft=1024,
+        mel_bands=64,
+        pad_mode="reflect",
+        **kwargs,
+    ):
+
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.n_fft = n_fft
         self.pad_mode = pad_mode
         self.mel_bands = mel_bands
 
-        kwargs.setdefault('htk', True)
-        kwargs.setdefault('fmax', None)
+        kwargs.setdefault("htk", True)
+        kwargs.setdefault("fmax", None)
 
-        self.mel_basis = librosa.filters.mel(
-            sr, n_fft, mel_bands, **kwargs)
+        self.mel_basis = librosa.filters.mel(sr, n_fft, mel_bands, **kwargs)
 
     def calculate(self, file_name):
         # Load audio
@@ -190,13 +221,17 @@ class MelSpectrogram(FeatureExtractor):
 
         # Pad audio signal
         audio = self.pad_audio(audio)
-                        
+
         # Get the spectrogram, shape (N_freqs, N_frames)
-        stft = librosa.core.stft(audio, n_fft=self.n_fft,
-                                 hop_length=self.audio_hop,
-                                 win_length=self.audio_win, center=False)
+        stft = librosa.core.stft(
+            audio,
+            n_fft=self.n_fft,
+            hop_length=self.audio_hop,
+            win_length=self.audio_win,
+            center=False,
+        )
         # Convert to power
-        spectrogram = np.abs(stft)**2
+        spectrogram = np.abs(stft) ** 2
 
         # Convert to mel_spectrogram, shape (N_bands, N_frames)
         mel_spectrogram = self.mel_basis.dot(spectrogram)
@@ -223,7 +258,7 @@ class MelSpectrogram(FeatureExtractor):
 
 
 class MFCC(FeatureExtractor):
-    """ MFCC feature extractor.
+    """MFCC feature extractor.
 
     Extracts Mel-frequency cepstral coefficients (MFCCs).
     The MFCCS are calculated over the whole audio signal and then are
@@ -280,16 +315,30 @@ class MFCC(FeatureExtractor):
     >>> features.extract(dataset)
 
     """
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050,
-                 n_fft=1024, n_mfcc=20, dct_type=2,
-                 norm='ortho', lifter=0,
-                 pad_mode='reflect', **kwargs):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        n_fft=1024,
+        n_mfcc=20,
+        dct_type=2,
+        norm="ortho",
+        lifter=0,
+        pad_mode="reflect",
+        **kwargs,
+    ):
+
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.n_fft = n_fft
         self.pad_mode = pad_mode
@@ -298,15 +347,14 @@ class MFCC(FeatureExtractor):
         self.norm = norm
         self.lifter = lifter
 
-        kwargs.setdefault('htk', True)
-        kwargs.setdefault('fmax', None)
-        kwargs.setdefault('norm', 1)
-        kwargs.setdefault('fmin', 0.0)
-        kwargs.setdefault('fmax', 0.0)
-        kwargs.setdefault('n_mels', 128)
+        kwargs.setdefault("htk", True)
+        kwargs.setdefault("fmax", None)
+        kwargs.setdefault("norm", 1)
+        kwargs.setdefault("fmin", 0.0)
+        kwargs.setdefault("fmax", 0.0)
+        kwargs.setdefault("n_mels", 128)
 
-        self.mel_basis = librosa.filters.mel(
-            sr, n_fft, **kwargs)
+        self.mel_basis = librosa.filters.mel(sr, n_fft, **kwargs)
 
     def calculate(self, file_name):
         # Load audio
@@ -318,11 +366,15 @@ class MFCC(FeatureExtractor):
         audio = self.pad_audio(audio)
 
         # Get the spectrogram, shape (N_freqs, N_frames)
-        stft = librosa.core.stft(audio, n_fft=self.n_fft,
-                                 hop_length=self.audio_hop,
-                                 win_length=self.audio_win, center=False)
+        stft = librosa.core.stft(
+            audio,
+            n_fft=self.n_fft,
+            hop_length=self.audio_hop,
+            win_length=self.audio_win,
+            center=False,
+        )
         # Convert to power
-        spectrogram = np.abs(stft)**2
+        spectrogram = np.abs(stft) ** 2
 
         # Convert to mel_spectrogram, shape (N_bands, N_frames)
         mel_spectrogram = self.mel_basis.dot(spectrogram)
@@ -331,11 +383,13 @@ class MFCC(FeatureExtractor):
         mel_spectrogram = librosa.power_to_db(mel_spectrogram)
 
         # Calculate MFCCs
-        mfcc = librosa.feature.mfcc(S=mel_spectrogram,
-                                    n_mfcc=self.n_mfcc,
-                                    dct_type=self.dct_type,
-                                    norm=self.norm,
-                                    lifter=self.lifter)
+        mfcc = librosa.feature.mfcc(
+            S=mel_spectrogram,
+            n_mfcc=self.n_mfcc,
+            dct_type=self.dct_type,
+            norm=self.norm,
+            lifter=self.lifter,
+        )
 
         assert mfcc.shape[0] == self.n_mfcc
 
@@ -354,7 +408,7 @@ class MFCC(FeatureExtractor):
 
 
 class Openl3(FeatureExtractor):
-    """ Openl3 feature extractor.
+    """Openl3 feature extractor.
 
     Based in openl3 library.
 
@@ -406,40 +460,57 @@ class Openl3(FeatureExtractor):
     >>> features.extract(dataset)
 
     """
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050,
-                 content_type="env", input_repr="mel256", embedding_size=512):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        content_type="env",
+        input_repr="mel256",
+        embedding_size=512,
+    ):
+
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
         import tensorflow as tf
-        tensorflow2 = tf.__version__.split('.')[0] == '2'
+
+        tensorflow2 = tf.__version__.split(".")[0] == "2"
         if tensorflow2:
             raise ImportError("Openl3 requires tensorflow1")
         import openl3
+
         self.content_type = content_type
         self.input_repr = input_repr
         self.embedding_size = embedding_size
         self.openl3 = openl3.models.load_audio_embedding_model(
-            input_repr, content_type, embedding_size)
+            input_repr, content_type, embedding_size
+        )
 
     def calculate(self, file_name):
         import openl3
+
         audio = self.load_audio(file_name, change_sampling_rate=False)
         emb, ts = openl3.get_audio_embedding(
-            audio, self.sr,
+            audio,
+            self.sr,
             model=self.openl3,
             hop_size=self.sequence_hop_time,
-            verbose=False
+            verbose=False,
         )
 
         return emb
 
 
 class RawAudio(FeatureExtractor):
-    """ RawAudio feature extractor.
+    """RawAudio feature extractor.
 
     Load the audio signal and create sequences (overlapped windows)
 
@@ -451,21 +522,33 @@ class RawAudio(FeatureExtractor):
         no padding is applied.
 
     """
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050,
-                 pad_mode='reflect'):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        pad_mode="reflect",
+    ):
+
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.pad_mode = pad_mode
 
-        self.sequence_samples = int(librosa.core.frames_to_samples(
-            self.sequence_frames, audio_hop))
-        self.sequence_hop_samples = int(librosa.core.frames_to_samples(
-            self.sequence_hop, audio_hop))
+        self.sequence_samples = int(
+            librosa.core.frames_to_samples(self.sequence_frames, audio_hop)
+        )
+        self.sequence_hop_samples = int(
+            librosa.core.frames_to_samples(self.sequence_hop, audio_hop)
+        )
 
     def calculate(self, file_name):
         audio = self.load_audio(file_name, change_sampling_rate=False)
@@ -473,13 +556,13 @@ class RawAudio(FeatureExtractor):
 
         audio = np.ascontiguousarray(audio)
         audio_seqs = librosa.util.frame(
-             audio, self.sequence_samples, self.sequence_hop_samples, axis=0
+            audio, self.sequence_samples, self.sequence_hop_samples, axis=0
         )
         return audio_seqs
 
 
 class FramesAudio(FeatureExtractor):
-    """ FramesAudio feature extractor.
+    """FramesAudio feature extractor.
 
     Load the audio signal, convert it into time-short frames, and create
     sequences (overlapped windows).
@@ -492,22 +575,35 @@ class FramesAudio(FeatureExtractor):
         no padding is applied.
 
     """
-    def __init__(self, sequence_time=1.0, sequence_hop_time=0.5,
-                 audio_win=1024, audio_hop=680, sr=22050, n_fft=1024,
-                 pad_mode='reflect'):
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+    def __init__(
+        self,
+        sequence_time=1.0,
+        sequence_hop_time=0.5,
+        audio_win=1024,
+        audio_hop=680,
+        sr=22050,
+        n_fft=1024,
+        pad_mode="reflect",
+    ):
+
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.n_fft = n_fft
         self.pad_mode = pad_mode
 
         self.sequence_samples = librosa.core.frames_to_samples(
-            self.sequence_frames, audio_hop, n_fft)
+            self.sequence_frames, audio_hop, n_fft
+        )
         self.sequence_hop_samples = librosa.core.frames_to_samples(
-            self.sequence_hop, audio_hop, n_fft)
+            self.sequence_hop, audio_hop, n_fft
+        )
 
     def calculate(self, file_name):
         audio = self.load_audio(file_name, change_sampling_rate=False)
@@ -515,9 +611,7 @@ class FramesAudio(FeatureExtractor):
         audio = self.pad_audio(audio)
 
         audio = np.ascontiguousarray(audio)
-        audio_frames = librosa.util.frame(
-            audio, self.audio_win, self.audio_hop, axis=0
-        )
+        audio_frames = librosa.util.frame(audio, self.audio_win, self.audio_hop, axis=0)
         # TODO: ADD WINDOWING
 
         # audio_frames = np.ascontiguousarray(audio_frames)
@@ -531,7 +625,7 @@ class FramesAudio(FeatureExtractor):
 
 
 class VGGishEmbeddings(FeatureExtractor):
-    """ VGGish embeddings feature extractor.
+    """VGGish embeddings feature extractor.
 
     Extract embeddings from VGGish model.
 
@@ -543,11 +637,17 @@ class VGGishEmbeddings(FeatureExtractor):
         no padding is applied.
 
     """
-    def __init__(self, sequence_hop_time=0.96,
-                 pad_mode='reflect', include_top=True, compress=True):
+
+    def __init__(
+        self,
+        sequence_hop_time=0.96,
+        pad_mode="reflect",
+        include_top=True,
+        compress=True,
+    ):
 
         from dcase_models.model.models import VGGish
-        
+
         sequence_time = 0.96
         audio_win = 400
         audio_hop = 160
@@ -557,24 +657,37 @@ class VGGishEmbeddings(FeatureExtractor):
         self.fmin = 150
         self.fmax = 7500
 
-        super().__init__(sequence_time=sequence_time,
-                         sequence_hop_time=sequence_hop_time,
-                         audio_win=audio_win, audio_hop=audio_hop,
-                         sr=sr)
+        super().__init__(
+            sequence_time=sequence_time,
+            sequence_hop_time=sequence_hop_time,
+            audio_win=audio_win,
+            audio_hop=audio_hop,
+            sr=sr,
+        )
 
         self.n_fft = n_fft
         self.pad_mode = pad_mode
 
         self.sequence_samples = librosa.core.frames_to_samples(
-            self.sequence_frames, audio_hop, n_fft)
+            self.sequence_frames, audio_hop, n_fft
+        )
         self.sequence_hop_samples = librosa.core.frames_to_samples(
-            self.sequence_hop, audio_hop, n_fft)
+            self.sequence_hop, audio_hop, n_fft
+        )
 
         self.vggish = VGGish(
-            model=None, model_path=None, metrics=[],
-            n_frames_cnn=96, n_freq_cnn=64, n_classes=0,
-            embedding_size=128, pooling='avg', include_top=include_top, compress=compress)
-        
+            model=None,
+            model_path=None,
+            metrics=[],
+            n_frames_cnn=96,
+            n_freq_cnn=64,
+            n_classes=0,
+            embedding_size=128,
+            pooling="avg",
+            include_top=include_top,
+            compress=compress,
+        )
+
         self.vggish.load_pretrained_model_weights()
 
     def frame(self, data, window_length, hop_length):
@@ -594,12 +707,10 @@ class VGGishEmbeddings(FeatureExtractor):
             that can be extracted.
         """
         num_samples = data.shape[0]
-        num_frames = 1 + int(
-            np.floor((num_samples - window_length) / hop_length))
+        num_frames = 1 + int(np.floor((num_samples - window_length) / hop_length))
         shape = (num_frames, window_length) + data.shape[1:]
         strides = (data.strides[0] * hop_length,) + data.strides
-        return np.lib.stride_tricks.as_strided(
-            data, shape=shape, strides=strides)
+        return np.lib.stride_tricks.as_strided(data, shape=shape, strides=strides)
 
     def periodic_hann(self, window_length):
         """Calculate a "periodic" Hann window.
@@ -617,12 +728,11 @@ class VGGishEmbeddings(FeatureExtractor):
         Returns:
             A 1D np.array containing the periodic hann window.
         """
-        return 0.5 - (0.5 * np.cos(2 * np.pi / window_length *
-                                    np.arange(window_length)))
+        return 0.5 - (
+            0.5 * np.cos(2 * np.pi / window_length * np.arange(window_length))
+        )
 
-    def stft_magnitude(self, signal, fft_length,
-                       hop_length=None,
-                       window_length=None):
+    def stft_magnitude(self, signal, fft_length, hop_length=None, window_length=None):
         """Calculate the short-time Fourier transform magnitude.
         Args:
             signal: 1D np.array of the input time-domain signal.
@@ -654,13 +764,17 @@ class VGGishEmbeddings(FeatureExtractor):
         _MEL_BREAK_FREQUENCY_HERTZ = 700.0
         _MEL_HIGH_FREQUENCY_Q = 1127.0
         return _MEL_HIGH_FREQUENCY_Q * np.log(
-            1.0 + (frequencies_hertz / _MEL_BREAK_FREQUENCY_HERTZ))
+            1.0 + (frequencies_hertz / _MEL_BREAK_FREQUENCY_HERTZ)
+        )
 
-    def spectrogram_to_mel_matrix(self, num_mel_bins=20,
-                                  num_spectrogram_bins=129,
-                                  audio_sample_rate=8000,
-                                  lower_edge_hertz=125.0,
-                                  upper_edge_hertz=3800.0):
+    def spectrogram_to_mel_matrix(
+        self,
+        num_mel_bins=20,
+        num_spectrogram_bins=129,
+        audio_sample_rate=8000,
+        lower_edge_hertz=125.0,
+        upper_edge_hertz=3800.0,
+    ):
         """Return a matrix that can post-multiply spectrogram rows to make mel.
         Returns a np.array matrix A that can be used to post-multiply a matrix
         S of spectrogram values (STFT magnitudes) arranged as frames x bins to
@@ -693,45 +807,54 @@ class VGGishEmbeddings(FeatureExtractor):
         Raises:
             ValueError: if frequency edges are incorrectly ordered.
         """
-        nyquist_hertz = audio_sample_rate / 2.
+        nyquist_hertz = audio_sample_rate / 2.0
         if lower_edge_hertz >= upper_edge_hertz:
-            raise ValueError("lower_edge_hertz %.1f >= upper_edge_hertz %.1f" %
-                            (lower_edge_hertz, upper_edge_hertz))
-        spectrogram_bins_hertz = np.linspace(
-            0.0, nyquist_hertz, num_spectrogram_bins)
+            raise ValueError(
+                "lower_edge_hertz %.1f >= upper_edge_hertz %.1f"
+                % (lower_edge_hertz, upper_edge_hertz)
+            )
+        spectrogram_bins_hertz = np.linspace(0.0, nyquist_hertz, num_spectrogram_bins)
         spectrogram_bins_mel = self.hertz_to_mel(spectrogram_bins_hertz)
         # The i'th mel band (starting from i=1) has center frequency
         # band_edges_mel[i], lower edge band_edges_mel[i-1], and higher edge
         # band_edges_mel[i+1].  Thus, we need num_mel_bins + 2 values in
         # the band_edges_mel arrays.
-        band_edges_mel = np.linspace(self.hertz_to_mel(lower_edge_hertz),
-                                     self.hertz_to_mel(upper_edge_hertz),
-                                     num_mel_bins + 2)
-        # Matrix to post-multiply feature arrays whose rows are 
+        band_edges_mel = np.linspace(
+            self.hertz_to_mel(lower_edge_hertz),
+            self.hertz_to_mel(upper_edge_hertz),
+            num_mel_bins + 2,
+        )
+        # Matrix to post-multiply feature arrays whose rows are
         # num_spectrogram_bins of spectrogram values.
         mel_weights_matrix = np.empty((num_spectrogram_bins, num_mel_bins))
         for i in range(num_mel_bins):
-            lower_edge_mel, center_mel, upper_edge_mel = band_edges_mel[i:i + 3]
+            lower_edge_mel, center_mel, upper_edge_mel = band_edges_mel[i : i + 3]
             # Calculate lower and upper slopes for every spectrogram bin.
             # Line segments are linear in the *mel* domain, not hertz.
-            lower_slope = ((spectrogram_bins_mel - lower_edge_mel) /
-                           (center_mel - lower_edge_mel))
-            upper_slope = ((upper_edge_mel - spectrogram_bins_mel) /
-                           (upper_edge_mel - center_mel))
+            lower_slope = (spectrogram_bins_mel - lower_edge_mel) / (
+                center_mel - lower_edge_mel
+            )
+            upper_slope = (upper_edge_mel - spectrogram_bins_mel) / (
+                upper_edge_mel - center_mel
+            )
             # .. then intersect them with each other and zero.
-            mel_weights_matrix[:, i] = np.maximum(0.0, np.minimum(lower_slope,
-                                                                  upper_slope))
+            mel_weights_matrix[:, i] = np.maximum(
+                0.0, np.minimum(lower_slope, upper_slope)
+            )
         # HTK excludes the spectrogram DC bin; make sure it always gets a zero
         # coefficient.
         mel_weights_matrix[0, :] = 0.0
         return mel_weights_matrix
 
-    def log_mel_spectrogram(self, data,
-                            audio_sample_rate=8000,
-                            log_offset=0.0,
-                            window_length_secs=0.025,
-                            hop_length_secs=0.010,
-                            **kwargs):
+    def log_mel_spectrogram(
+        self,
+        data,
+        audio_sample_rate=8000,
+        log_offset=0.0,
+        window_length_secs=0.025,
+        hop_length_secs=0.010,
+        **kwargs,
+    ):
         """Convert waveform to a log magnitude mel-frequency spectrogram.
         Args:
             data: 1D np.array of waveform data.
@@ -745,19 +868,23 @@ class VGGishEmbeddings(FeatureExtractor):
             2D np.array of (num_frames, num_mel_bins) consisting of log mel
             filterbank magnitudes for successive frames.
         """
-        window_length_samples = int(
-            round(audio_sample_rate * window_length_secs))
+        window_length_samples = int(round(audio_sample_rate * window_length_secs))
         hop_length_samples = int(round(audio_sample_rate * hop_length_secs))
-        fft_length = 2 ** int(
-            np.ceil(np.log(window_length_samples) / np.log(2.0)))
+        fft_length = 2 ** int(np.ceil(np.log(window_length_samples) / np.log(2.0)))
         spectrogram = self.stft_magnitude(
             data,
             fft_length=fft_length,
             hop_length=hop_length_samples,
-            window_length=window_length_samples)
-        mel_spectrogram = np.dot(spectrogram, self.spectrogram_to_mel_matrix(
-            num_spectrogram_bins=spectrogram.shape[1],
-            audio_sample_rate=audio_sample_rate, **kwargs))
+            window_length=window_length_samples,
+        )
+        mel_spectrogram = np.dot(
+            spectrogram,
+            self.spectrogram_to_mel_matrix(
+                num_spectrogram_bins=spectrogram.shape[1],
+                audio_sample_rate=audio_sample_rate,
+                **kwargs,
+            ),
+        )
         return np.log(mel_spectrogram + log_offset)
 
     def calculate(self, file_name):
@@ -766,8 +893,9 @@ class VGGishEmbeddings(FeatureExtractor):
         if self.pad_mode is not None:
             audio = librosa.util.fix_length(
                 audio,
-                audio.shape[0] + self.sequence_samples,
-                axis=0, mode=self.pad_mode
+                size=audio.shape[0] + self.sequence_samples,
+                axis=0,
+                mode=self.pad_mode,
             )
 
         mel_spectrogram = self.log_mel_spectrogram(
@@ -778,7 +906,7 @@ class VGGishEmbeddings(FeatureExtractor):
             hop_length_secs=0.010,
             num_mel_bins=64,
             lower_edge_hertz=150,
-            upper_edge_hertz=7500
+            upper_edge_hertz=7500,
         )
         mel_spectrogram = np.ascontiguousarray(mel_spectrogram)
         mel_spectrogram = librosa.util.frame(
@@ -791,7 +919,10 @@ class VGGishEmbeddings(FeatureExtractor):
 
 
 def get_available_features():
-    available_features = {m[0]: m[1] for m in inspect.getmembers(
-        sys.modules[__name__], inspect.isclass) if m[1].__module__ == __name__}
+    available_features = {
+        m[0]: m[1]
+        for m in inspect.getmembers(sys.modules[__name__], inspect.isclass)
+        if m[1].__module__ == __name__
+    }
 
     return available_features

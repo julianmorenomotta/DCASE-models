@@ -24,7 +24,7 @@ Data functions
 
     get_fold_val
     evaluation_setup
-    
+
 
 Events functions
 ----------------
@@ -54,7 +54,7 @@ Files functions
     move_all_files_to_parent
     duplicate_folder_structure
     example_audio_file
-    
+
 Callback functions
 ------------------
 .. autosummary::
@@ -88,13 +88,11 @@ Miscellaneous functions
 
 """
 
-from dcase_models.util.callbacks import *  # pylint: disable=wildcard-import
-from dcase_models.util.data import *  # pylint: disable=wildcard-import
-from dcase_models.util.events import *  # pylint: disable=wildcard-import
-from dcase_models.util.files import *  # pylint: disable=wildcard-import
-from dcase_models.util.gui import *  # pylint: disable=wildcard-import
-from dcase_models.util.metrics import *  # pylint: disable=wildcard-import
-from dcase_models.util.misc import *  # pylint: disable=wildcard-import
-from dcase_models.util.ui import *  # pylint: disable=wildcard-import
-
-
+# from dcase_models.util.callbacks import *  # pylint: disable=wildcard-import
+# from dcase_models.util.data import *  # pylint: disable=wildcard-import
+# from dcase_models.util.events import *  # pylint: disable=wildcard-import
+# from dcase_models.util.files import *  # pylint: disable=wildcard-import
+# from dcase_models.util.gui import *  # pylint: disable=wildcard-import
+# from dcase_models.util.metrics import *  # pylint: disable=wildcard-import
+# from dcase_models.util.misc import *  # pylint: disable=wildcard-import
+# from dcase_models.util.ui import *  # pylint: disable=wildcard-import
