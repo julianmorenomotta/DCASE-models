@@ -5,7 +5,6 @@ import sys
 
 from dcase_models.data.feature_extractor import FeatureExtractor
 
-
 __all__ = [
     "Spectrogram",
     "MelSpectrogram",
@@ -211,7 +210,9 @@ class MelSpectrogram(FeatureExtractor):
         kwargs.setdefault("htk", True)
         kwargs.setdefault("fmax", None)
 
-        self.mel_basis = librosa.filters.mel(sr, n_fft, mel_bands, **kwargs)
+        self.mel_basis = librosa.filters.mel(
+            sr=sr, n_fft=n_fft, n_mels=mel_bands, **kwargs
+        )
 
     def calculate(self, file_name):
         # Load audio
@@ -354,7 +355,7 @@ class MFCC(FeatureExtractor):
         kwargs.setdefault("fmax", 0.0)
         kwargs.setdefault("n_mels", 128)
 
-        self.mel_basis = librosa.filters.mel(sr, n_fft, **kwargs)
+        self.mel_basis = librosa.filters.mel(sr=sr, n_fft=n_fft, **kwargs)
 
     def calculate(self, file_name):
         # Load audio
@@ -556,7 +557,10 @@ class RawAudio(FeatureExtractor):
 
         audio = np.ascontiguousarray(audio)
         audio_seqs = librosa.util.frame(
-            audio, self.sequence_samples, self.sequence_hop_samples, axis=0
+            audio,
+            frame_length=self.sequence_samples,
+            hop_length=self.sequence_hop_samples,
+            axis=0,
         )
         return audio_seqs
 
@@ -611,7 +615,9 @@ class FramesAudio(FeatureExtractor):
         audio = self.pad_audio(audio)
 
         audio = np.ascontiguousarray(audio)
-        audio_frames = librosa.util.frame(audio, self.audio_win, self.audio_hop, axis=0)
+        audio_frames = librosa.util.frame(
+            audio, frame_length=self.audio_win, hop_length=self.audio_hop, axis=0
+        )
         # TODO: ADD WINDOWING
 
         # audio_frames = np.ascontiguousarray(audio_frames)
@@ -910,7 +916,10 @@ class VGGishEmbeddings(FeatureExtractor):
         )
         mel_spectrogram = np.ascontiguousarray(mel_spectrogram)
         mel_spectrogram = librosa.util.frame(
-            mel_spectrogram, self.sequence_frames, self.sequence_hop, axis=0
+            mel_spectrogram,
+            frame_length=self.sequence_frames,
+            hop_length=self.sequence_hop,
+            axis=0,
         )
 
         emb = self.vggish.model.predict(mel_spectrogram)

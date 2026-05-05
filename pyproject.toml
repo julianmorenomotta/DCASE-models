@@ -19,15 +19,17 @@ dependencies = [
     "jupyterlab>=4.1,<5",
     "matplotlib>=3.6,<3.9",
     "setuptools==69.5.1",
+    "tensorflow==2.15.0",
+    "nvidia-pyindex",
+    "nvidia-cudnn",
 ]
 
-[project.optional-dependencies]
-cpu = [
-    "tensorflow-cpu>=2.12,<2.13",
-]
-gpu = [
-    "tensorflow>=2.12,<2.13",
-]
+[[tool.uv.index]]
+name = "nvidia"
+url = "https://pypi.nvidia.com"
+
+[tool.uv.extra-build-dependencies]
+nvidia-pyindex = ["pip"]
 
 [dependency-groups]
 dev = [

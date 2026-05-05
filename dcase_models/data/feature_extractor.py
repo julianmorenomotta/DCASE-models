@@ -371,7 +371,10 @@ class FeatureExtractor:
         if (self.sequence_time > 0) & (self.sequence_hop_time > 0):
             audio_representation = np.ascontiguousarray(audio_representation)
             audio_representation = librosa.util.frame(
-                audio_representation, self.sequence_frames, self.sequence_hop, axis=0
+                audio_representation,
+                frame_length=self.sequence_frames,
+                hop_length=self.sequence_hop,
+                axis=0,
             )
         else:
             audio_representation = np.expand_dims(audio_representation, axis=0)
