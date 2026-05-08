@@ -156,7 +156,7 @@ class FeatureExtractor:
 
         if (self.sr != sr_old) & (change_sampling_rate):
             print("Changing sampling rate from %d to %d" % (sr_old, self.sr))
-            audio = librosa.resample(audio, sr_old, self.sr)
+            audio = librosa.resample(audio, orig_sr=sr_old, target_sr=self.sr)
 
         return audio
 
